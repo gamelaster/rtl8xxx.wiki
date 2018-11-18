@@ -24,7 +24,7 @@ struct dvobj_priv
 	unsigned char oper_ch_offset;/* PRIME_CHNL_OFFSET */
 	unsigned long on_oper_ch_time;
 
-	struct adapter *padapters;
+	struct adapter *padapters; // adapter
 
 	struct cam_ctl_t cam_ctl;
 	struct cam_entry_cache cam_cache[TOTAL_CAM_ENTRY];
