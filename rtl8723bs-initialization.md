@@ -45,3 +45,6 @@ When SDIO device is found, it's calls function `rtw_drv_init` in `sdio_intf.c`
   - Calls `rtw_init_drv_sw`
   - Calls `rtw_macaddr_cfg`
   - Calls `rtw_hal_disable_interrupt`
+- Calls `rtw_drv_register_netdev`
+- Calls `sdio_alloc_irq`
+- Callis `rtw_ndev_notifier_register`
