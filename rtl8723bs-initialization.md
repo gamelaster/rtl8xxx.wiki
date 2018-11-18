@@ -1,0 +1,47 @@
+When SDIO device is found, it's calls function `rtw_drv_init` in `sdio_intf.c`
+- It calls `sdio_dvobj_init`
+  - Creates `SDIO_DATA psdio` (contains few variables for SDIO communication)
+  - Calls `devobj_init`
+    - Allocates `dvobj` (this object contains various information about the variables for communication)
+    - Initializes `hw_init_mutex`, `h2c_fwcmd_mutex`, `setch_mutex` and `setbw_mutex`, which is inside `dvobj`
+    - Initializes `dvobj->lock`
+    - Sets `dvobj->macid[1] = true` (comments macid = 1 for bc/mc stainfo, TODO: get more information about this)
+    - Sets `dvobj->processing_dev_remove = false` (TODO:)
+    - `atomic_set(dvobj->disable_func, 0)`
+    - `spin_lock_init(dvobj->cam_ctl.lock)`
+  - Sets `dvobj` to `func` via `sdio_set_drvdata`
+  - `psdio == dvobj->intf_data`
+  - Calls `sdio_init` 
+    - `sdio_claim_host`
+    - `sdio_enable_func`
+    - `sdio_set_block_size(psdio->block_transfer_len)` (512)
+    - `psdio->tx_block_mode = 1` (TODO:)
+    - `psdio->rx_block_mode = 1`
+- Calls `rtw_sdio_if1_init`
+  - Allocs `padapter` (struct contains various information about the chip, the functions to use etc...)
+  - `padapter->bDriverStopped = true` (TODO:)
+  - `padapter->iface_id = 0`
+  - Calls `rtw_init_netdev(padapter)`, inits network data and returns `net_device *pnetdev`
+    - Calls `rtw_alloc_etherdev_with_old_priv` with `padapter`, returns `pnetdev`
+    - (TODO: ???????)
+    - `pnetdev->netdev_ops = &rtw_netdev_ops;`
+    - `pnetdev->watchdog_timeo = HZ * 3; `
+    - `pnetdev->wireless_handlers = (struct iw_handler_def *)&rtw_handlers_def`
+    - Calls `loadparam(padapter, pnetdev)` (This functions loads information from chip to registries)
+      - (TODO: ???)
+  - `SET_NETDEV_DEV(pnetdev, dvobj_to_dev(dvobj))`
+  - `padapter = rtw_netdev_priv(pnetdev)` ???
+  - Calls `rtw_wdev_alloc(padapter, dvobj_to_dev(dvobj));` (Allocating their own 80211 things)
+    - (TODO: ???)
+  - Calls `rtw_set_hal_ops`
+    - Calls `rtw_hal_data_init` (Allocates memory for HAL data)
+    - Calls `rtl8723bs_set_hal_ops` (Sets HAL functions)
+  - Sets various interface functions like `intf_start`
+  - Calls `rtw_init_io_priv` (Initializes interface operations???)
+  - Calls `rtw_hal_read_chip_version`
+  - Calls `rtw_hal_chip_configure`
+  - Calls `rtw_btcoex_Initialize`
+  - Calls `rtw_hal_read_chip_info`
+  - Calls `rtw_init_drv_sw`
+  - Calls `rtw_macaddr_cfg`
+  - Calls `rtw_hal_disable_interrupt`
